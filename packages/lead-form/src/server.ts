@@ -1,5 +1,6 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { earliestToday, pastDateErrors } from "./dates";
 import { formatLeadMessage } from "./message";
 import { MESSAGES, type LeadErrorCode, type LeadResponse } from "./protocol";
 import { RATE_LIMIT, createRateLimiter, type RateLimiter, type RemoteLimiter } from "./rate-limit";
@@ -104,6 +105,8 @@ export function createLeadHandler({
 
     const parsed = parseLead(site, body.fields);
     if (!parsed.ok) return fail(422, "invalid", { fieldErrors: parsed.fieldErrors });
+    const past = pastDateErrors(parsed.data, earliestToday(now()));
+    if (past) return fail(422, "invalid", { fieldErrors: past });
 
     const limit = await rateLimiter.limit(`${site}:${clientIp(req)}`);
     if (!limit.success) {

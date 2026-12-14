@@ -1,5 +1,6 @@
 "use client";
 
+import { localToday, pastDateErrors } from "./dates";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { MESSAGES, type LeadResponse } from "./protocol";
 import { parseLead, type FieldErrors, type LeadFields } from "./schemas";
@@ -111,8 +112,9 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
   const send = useCallback(async () => {
     if (inFlight.current) return;
     const check = parseLead(site, valuesRef.current);
-    if (!check.ok) {
-      setErrors(check.fieldErrors);
+    const invalid = check.ok ? pastDateErrors(check.data, localToday(new Date())) : check.fieldErrors;
+    if (invalid) {
+      setErrors(invalid);
       setInvalidTick((n) => n + 1);
       return;
     }
@@ -217,3 +219,4 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
     formProps: { id: `${idBase}-form`, method: "post" as const },
   };
 }
+export { localToday } from "./dates";

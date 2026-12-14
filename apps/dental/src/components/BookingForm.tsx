@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { DENTAL_SERVICES, TIMES_OF_DAY, useLeadForm } from "@demo/lead-form/client";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { DENTAL_SERVICES, localToday, TIMES_OF_DAY, useLeadForm } from "@demo/lead-form/client";
+
+const noSubscription = () => () => {};
 
 export function BookingForm() {
   const f = useLeadForm("dental");
   const { values, setValue, errors, status, errorMessage, fieldProps, errorId, honeypotProps } = f;
   const successRef = useRef<HTMLDivElement>(null);
   const sending = status === "submitting";
+  // Empty in the built HTML: the page is made ahead of time, and "today" belongs to the visitor.
+  const today = useSyncExternalStore(noSubscription, () => localToday(new Date()), () => undefined);
 
   useEffect(() => {
     if (status === "success") successRef.current?.focus();
@@ -77,7 +81,7 @@ export function BookingForm() {
           <label htmlFor={f.inputId("preferredDate")}>
             Preferred date <span className="opt">(optional)</span>
           </label>
-          <input {...fieldProps("preferredDate")} type="date" value={text("preferredDate")} onChange={(e) => setValue("preferredDate", e.target.value)} />
+          <input {...fieldProps("preferredDate")} type="date" min={today} value={text("preferredDate")} onChange={(e) => setValue("preferredDate", e.target.value)} />
           {err("preferredDate")}
         </div>
         <fieldset aria-describedby={errors.timeOfDay ? errorId("timeOfDay") : undefined}>
