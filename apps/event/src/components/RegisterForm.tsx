@@ -10,7 +10,7 @@ const priceOf = (name: string) => TICKET_LIST.find((t) => t.name === name)?.pric
 export function RegisterForm({ startIso }: { startIso: string }) {
   const form = useLeadForm("event");
   const { values, setValue, errors, status, errorMessage, fieldProps, errorId, honeypotProps } = form;
-  const { label } = useCohort(startIso);
+  const { label, started } = useCohort(startIso);
   const doneRef = useRef<HTMLDivElement>(null);
   const sending = status === "submitting";
 
@@ -27,10 +27,19 @@ export function RegisterForm({ startIso }: { startIso: string }) {
     return (
       <div className="form-card done" role="status" tabIndex={-1} ref={doneRef}>
         <h3>You&apos;re on the list</h3>
-        <p>
-          {COHORT_LABEL} starts <strong>{label.long}</strong>. Live sessions run 10:00 to 13:00 UTC, Monday to Friday.
-        </p>
-        <p>We will email the joining details and a calendar file to {String(values.email ?? "your inbox")} two weeks before the start.</p>
+        {started ? (
+          <>
+            <p>This cohort has already started. Reload the page for the next start date.</p>
+            <p>We will email the joining details to {String(values.email ?? "your inbox")}.</p>
+          </>
+        ) : (
+          <>
+            <p>
+              {COHORT_LABEL} starts <strong>{label.long}</strong>. Live sessions run 10:00 to 13:00 UTC, Monday to Friday.
+            </p>
+            <p>We will email the joining details and a calendar file to {String(values.email ?? "your inbox")} two weeks before the start.</p>
+          </>
+        )}
         <p className="note">This is a demo project, so nothing was charged and no real email will arrive.</p>
       </div>
     );

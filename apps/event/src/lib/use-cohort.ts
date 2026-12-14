@@ -15,13 +15,15 @@ const serverSnapshot = (): number | null => null;
  * Cohort start and the ticking countdown.
  * The start is always the server-supplied ISO (EVT-03/04): every visitor sees the same date, and the page
  * revalidates hourly, so a cached value is at most an hour stale. The browser clock only drives the remaining
- * time; if it says the start is already past (or less than 21 days away) the date is kept and the digits clamp to zero.
+ * time. A date less than 21 days away by that clock is kept as is; once the clock is at or past the start,
+ * `started` is true and the UI must stop presenting the cohort as upcoming.
  */
 export function useCohort(serverStartIso: string) {
   const nowSec = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const startMs = Date.parse(serverStartIso);
   return {
     ready: nowSec !== null,
+    started: nowSec !== null && nowSec * 1000 >= startMs,
     startMs,
     iso: serverStartIso,
     label: formatCohortDate(startMs),

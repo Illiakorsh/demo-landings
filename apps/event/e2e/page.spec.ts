@@ -85,7 +85,9 @@ test.describe("countdown (EVT-03, EVT-04)", () => {
       if (clock) await page.clock.install({ time: clock });
       await page.goto("/");
       await page.waitForLoadState("networkidle");
-      await expect(page.locator('#timer [data-unit="s"]')).toHaveText(/^\d\d$/);
+      // A clock past the server start (2031) shows the "started" notice instead of digits (A2).
+      if (clock) await expect(page.locator("#timer").getByRole("status")).toContainText("This cohort has started");
+      else await expect(page.locator('#timer [data-unit="s"]')).toHaveText(/^\d\d$/);
       expect(problems, `clock ${clock?.toISOString() ?? "real"}`).toEqual([]);
       await ctx.close();
     }
@@ -94,7 +96,7 @@ test.describe("countdown (EVT-03, EVT-04)", () => {
   test("a visitor with a skewed clock still sees the server's start date, with no hydration errors", async ({ browser, request }) => {
     const html = await (await request.get("/")).text();
     const serverIso = /data-cohort-start="([^"]+)"/.exec(html)![1]!;
-    for (const skew of [10 * DAY, 60 * DAY]) {
+    for (const skew of [10 * DAY]) {
       const ctx = await browser.newContext();
       const page = await ctx.newPage();
       const problems = watchConsole(page);
@@ -106,12 +108,68 @@ test.describe("countdown (EVT-03, EVT-04)", () => {
       const d = new Date(serverIso);
       expect(long).toContain(`${d.getUTCDate()}`);
       await expect(page.locator("#timer-date")).toHaveText(/^Mon \d{1,2} [A-Z][a-z]{2}$/);
-      // Never negative, whatever the clock says; +60 d is past the start, so everything is zero-safe.
+      // Never negative, whatever the clock says.
       for (const u of ["d", "h", "m", "s"]) await expect(page.locator(`#timer [data-unit="${u}"]`)).toHaveText(/^\d\d$/);
-      if (skew > 28 * DAY) await expect(page.locator('#timer [data-unit="d"]')).toHaveText("00");
       expect(problems, `skew ${skew / DAY} d`).toEqual([]);
       await ctx.close();
     }
+  });
+
+  test("a clock at or past the server start never shows that cohort as upcoming", async ({ browser, request }) => {
+    const html = await (await request.get("/")).text();
+    const serverIso = /data-cohort-start="([^"]+)"/.exec(html)![1]!;
+    const start = Date.parse(serverIso);
+    const d = new Date(start);
+    const dayAndMonth = `${d.getUTCDate()} ${d.toLocaleString("en-GB", { month: "long", timeZone: "UTC" })}`;
+    for (const time of [start, start + 9 * DAY]) {
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
+      const problems = watchConsole(page);
+      await page.clock.install({ time: new Date(time) });
+      await page.route("**/api/lead", (r) => r.fulfill({ status: 200, json: { ok: true } }));
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+
+      const timer = page.locator("#timer");
+      await expect(timer.getByRole("status")).toHaveText("This cohort has started. Reload the page for the next start date.");
+      await expect(timer.locator("[data-unit]")).toHaveCount(0);
+      await expect(timer).not.toContainText("starts");
+      await expect(timer).not.toContainText("-");
+      await expect(timer).toHaveAttribute("data-cohort-start", serverIso);
+
+      await page.getByLabel("Name", { exact: true }).fill("Alex Rivera");
+      await page.getByLabel("Email", { exact: true }).fill("alex@example.com");
+      await page.getByRole("radio", { name: /^Standard/ }).check();
+      await page.locator('#register button[type="submit"]').click();
+      await page.clock.runFor(5000);
+      const done = page.getByRole("status").filter({ hasText: "You're on the list" });
+      await expect(done).toContainText("This cohort has already started");
+      await expect(done).not.toContainText(dayAndMonth);
+      await expect(done).not.toContainText("before the start");
+      expect(problems).toEqual([]);
+      await ctx.close();
+    }
+  });
+
+  test("visitors in different time zones see the identical cohort date, with no hydration errors", async ({ browser }) => {
+    const seen: { iso: string | null; visible: string; spoken: string | null }[] = [];
+    for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
+      const ctx = await browser.newContext({ timezoneId });
+      const page = await ctx.newPage();
+      const problems = watchConsole(page);
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      expect(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)).toBe(timezoneId);
+      await expect(page.locator('#timer [data-unit="s"]')).toHaveText(/^\d\d$/);
+      seen.push({
+        iso: await page.locator("#timer").getAttribute("data-cohort-start"),
+        visible: await page.locator("#timer-date").innerText(),
+        spoken: await page.locator("#timer-sr").textContent(),
+      });
+      expect(problems, timezoneId).toEqual([]);
+      await ctx.close();
+    }
+    expect(seen[0]).toEqual(seen[1]);
   });
 
   test("home is statically served with hourly revalidation", async ({ request }) => {

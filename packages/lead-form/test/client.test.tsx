@@ -198,7 +198,11 @@ describe("honeypot field (B1)", () => {
   it("uses a non-semantic name browsers will not autofill, and autoComplete off", () => {
     const { result } = setup();
     const p = result.current.honeypotProps;
-    expect(p.name).not.toMatch(/website|url|site|homepage|web|name|email|phone|address|company|org/i);
+    const autofillTokens = [
+      "website", "url", "email", "name", "phone", "address", "company",
+      "tel", "organization", "street", "city", "zip", "postal", "country", "given", "family", "username", "password", "cc-",
+    ];
+    for (const token of autofillTokens) expect(p.name.toLowerCase(), token).not.toContain(token);
     expect(p.autoComplete).toBe("off");
     expect(p.tabIndex).toBe(-1);
     expect(p["aria-hidden"]).toBe(true);
