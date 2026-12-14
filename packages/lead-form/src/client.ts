@@ -51,6 +51,8 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
   // Bumped whenever a submit is rejected by field errors (client or server) so focus can follow.
   const [invalidTick, setInvalidTick] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // False in the server HTML and until the page is interactive: keep the submit button disabled meanwhile.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (invalidTick === 0) return;
@@ -60,6 +62,26 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
       ?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')
       ?.focus();
   }, [invalidTick, idBase]);
+
+  // A visitor on a slow connection can type before the scripts arrive. React does not report that
+  // input, so read it from the fields once, or the form would call filled fields empty.
+  useEffect(() => {
+    const typed: Record<string, FieldValue> = {};
+    const fields = document
+      .getElementById(`${idBase}-form`)
+      ?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input[name], select[name], textarea[name]");
+    for (const el of fields ?? []) {
+      if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
+        if (el.checked && !el.defaultChecked) typed[el.name] = el.type === "checkbox" ? true : el.value;
+      } else if (el.name === "hp_extra") {
+        if (el.value) setHoneypot(el.value);
+      } else if (el.value && el.value !== String((valuesRef.current as Record<string, FieldValue>)[el.name] ?? "")) {
+        typed[el.name] = el.value;
+      }
+    }
+    if (Object.keys(typed).length > 0) setValues((v) => ({ ...v, ...typed }));
+    setReady(true);
+  }, [idBase]);
 
   useEffect(() => {
     mountedAt.current ??= nowRef.current();
@@ -182,6 +204,7 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
     setValue,
     errors,
     status,
+    ready,
     errorMessage,
     submit: send,
     retry: send,
@@ -191,6 +214,6 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
     errorId,
     honeypotProps,
     /** Spread on the <form>: after a rejected submit the first invalid field inside it gets focus. */
-    formProps: { id: `${idBase}-form` },
+    formProps: { id: `${idBase}-form`, method: "post" as const },
   };
 }

@@ -127,7 +127,7 @@ export function DemoForm() {
               ) : null}
 
               <p className="demo-mark">Demo project: nothing here is a real order or a real company.</p>
-              <button type="submit" className="btn btn-primary submit" disabled={sending} aria-busy={sending}>
+              <button type="submit" className="btn btn-primary submit" disabled={!lead.ready || sending} aria-busy={sending}>
                 Book a demo
                 {sending ? <span className="spinner" aria-hidden="true" /> : null}
               </button>

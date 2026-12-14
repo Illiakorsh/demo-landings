@@ -148,7 +148,7 @@ export function BookingForm() {
       )}
 
       <p className="demo-note">Demo project: nothing you enter here is used for real appointments.</p>
-      <button type="submit" className="btn btn-primary" disabled={sending} aria-busy={sending}>
+      <button type="submit" className="btn btn-primary" disabled={!f.ready || sending} aria-busy={sending}>
         {sending ? (
           <>
             <span className="spinner" data-spinner aria-hidden="true" />

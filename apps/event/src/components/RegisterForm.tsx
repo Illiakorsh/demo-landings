@@ -143,7 +143,7 @@ export function RegisterForm({ startIso }: { startIso: string }) {
       ) : null}
 
       <p className="note">Demo project: nothing is charged and no real seat is reserved.</p>
-      <button type="submit" className="btn btn--block" disabled={sending} aria-busy={sending || undefined}>
+      <button type="submit" className="btn btn--block" disabled={!form.ready || sending} aria-busy={sending || undefined}>
         {sending ? <span className="spinner" data-spinner aria-hidden="true" /> : null}
         {sending ? "Sending…" : "Reserve my seat"}
       </button>
