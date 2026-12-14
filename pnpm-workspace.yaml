@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - packages/*
+  - scripts
+
+useNodeVersion: 24.24.0
