@@ -156,6 +156,7 @@ The canonical URLs, sitemap and Open Graph links use `VERCEL_PROJECT_PRODUCTION_
 - This is a demo. The companies, people, addresses (Port Ellery is not a real town), phone numbers (555-01xx) and emails (`example.com`) are fictional.
 - Dental photographs are from Unsplash under the Unsplash License; see [`apps/dental/CREDITS.md`](apps/dental/CREDITS.md). No faces are shown; mentors and staff appear as initials.
 - Fonts are from Google Fonts under the SIL Open Font License.
+- The event site's Open Graph image uses a copy of [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) Bold, © 2022 The Bricolage Grotesque Project Authors, under the SIL Open Font License 1.1; the licence text is next to the font in [`apps/event/src/assets/fonts/`](apps/event/src/assets/fonts/BricolageGrotesque-OFL.txt).
 
 ## License
 
