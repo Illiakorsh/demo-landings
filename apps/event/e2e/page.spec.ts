@@ -91,15 +91,27 @@ test.describe("countdown (EVT-03, EVT-04)", () => {
     }
   });
 
-  test("the browser recomputes the start from its own clock, so a stale cached page never reaches zero", async ({ browser }) => {
-    const ctx = await browser.newContext();
-    const page = await ctx.newPage();
-    await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
-    await page.goto("/");
-    await expect(page.locator("#timer")).toHaveAttribute("data-cohort-start", "2030-01-28T00:00:00.000Z");
-    await expect(page.locator("#timer-date")).toHaveText("Mon 28 Jan");
-    await expect(page.locator('#timer [data-unit="d"]')).toHaveText("27");
-    await ctx.close();
+  test("a visitor with a skewed clock still sees the server's start date, with no hydration errors", async ({ browser, request }) => {
+    const html = await (await request.get("/")).text();
+    const serverIso = /data-cohort-start="([^"]+)"/.exec(html)![1]!;
+    for (const skew of [10 * DAY, 60 * DAY]) {
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
+      const problems = watchConsole(page);
+      await page.clock.install({ time: new Date(Date.now() + skew) });
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator("#timer")).toHaveAttribute("data-cohort-start", serverIso);
+      const long = await page.locator("#timer-sr").textContent();
+      const d = new Date(serverIso);
+      expect(long).toContain(`${d.getUTCDate()}`);
+      await expect(page.locator("#timer-date")).toHaveText(/^Mon \d{1,2} [A-Z][a-z]{2}$/);
+      // Never negative, whatever the clock says; +60 d is past the start, so everything is zero-safe.
+      for (const u of ["d", "h", "m", "s"]) await expect(page.locator(`#timer [data-unit="${u}"]`)).toHaveText(/^\d\d$/);
+      if (skew > 28 * DAY) await expect(page.locator('#timer [data-unit="d"]')).toHaveText("00");
+      expect(problems, `skew ${skew / DAY} d`).toEqual([]);
+      await ctx.close();
+    }
   });
 
   test("home is statically served with hourly revalidation", async ({ request }) => {
