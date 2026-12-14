@@ -66,7 +66,7 @@ export function Bento() {
             <div className="heat" role="img" aria-label="Retention grid: each weekly cohort keeps between 34 and 66 percent of users after week one.">
               {RET.flatMap((row, r) =>
                 row.map((v, c) => (
-                  <i key={`${r}-${c}`} style={{ opacity: v === 0 ? 0.06 : 0.12 + (v / 100) * 0.88 }} />
+                  <i key={`${r}-${c}`} style={{ opacity: v === 0 ? 0.06 : 0.1 + (v / 100) * 0.55 }} />
                 )),
               )}
             </div>
