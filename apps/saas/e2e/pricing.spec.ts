@@ -36,6 +36,8 @@ test.describe("pricing (SAS-02, SAS-03)", () => {
     await page.getByRole("button", { name: /^Monthly/ }).focus();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: /^Yearly/ })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#pricing [data-plan] a:focus")).toHaveCount(1);
   });
 
   for (const [cta, plan] of [
@@ -56,6 +58,14 @@ test.describe("pricing (SAS-02, SAS-03)", () => {
   test("prefill survives a billing toggle", async ({ page }) => {
     await page.goto("/");
     await page.locator("#pricing").getByRole("link", { name: "Choose Scale" }).click();
+    await expect(page.locator("#demo form").getByLabel("Plan")).toHaveValue("Scale");
+    const yearly = page.getByRole("button", { name: /^Yearly/ });
+    await yearly.click();
+    await expect(yearly).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#demo form").getByLabel("Plan")).toHaveValue("Scale");
+    const monthly = page.getByRole("button", { name: /^Monthly/ });
+    await monthly.click();
+    await expect(monthly).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#demo form").getByLabel("Plan")).toHaveValue("Scale");
   });
 });

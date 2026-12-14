@@ -61,6 +61,12 @@ export function qualitySuite({ name, jsonLdType, appDir }: QualityOptions) {
     test("Q-04 keyboard: Tab reaches the form and focus is visible", async ({ page }) => {
       await page.goto("/");
       await settle(page);
+      // Remember every element's unfocused shadow, so a decorative one does not count as a focus ring.
+      await page.evaluate(() => {
+        const rest = new WeakMap<Element, string>();
+        for (const el of document.querySelectorAll("*")) rest.set(el, getComputedStyle(el).boxShadow);
+        (window as unknown as { restShadow: WeakMap<Element, string> }).restShadow = rest;
+      });
       let reachedForm = false;
       for (let i = 0; i < 80 && !reachedForm; i++) {
         await page.keyboard.press("Tab");
@@ -68,7 +74,11 @@ export function qualitySuite({ name, jsonLdType, appDir }: QualityOptions) {
           const el = document.activeElement as HTMLElement | null;
           if (!el || el === document.body) return null;
           const s = getComputedStyle(el);
-          const visible = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none";
+          // "transparent" computes to rgba(..., 0); modern colour spaces write the alpha as "/ 0".
+          const clear = /^transparent$|^rgba\(.*,\s*0\)$|\/\s*0\)$/.test(s.outlineColor);
+          const outline = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 && !clear;
+          const rest = (window as unknown as { restShadow: WeakMap<Element, string> }).restShadow.get(el) ?? "none";
+          const visible = outline || (s.boxShadow !== "none" && s.boxShadow !== rest);
           return { inForm: Boolean(el.closest("form")), visible, tag: el.tagName };
         });
         if (info) {
@@ -93,6 +103,7 @@ export function qualitySuite({ name, jsonLdType, appDir }: QualityOptions) {
             .filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity).length,
       );
       expect(looping).toBe(0);
+      expect(await page.locator("[data-reveal]").count(), "no [data-reveal] elements on /").toBeGreaterThan(0);
       const hidden = await page.$$eval("[data-reveal]", (els) => els.filter((e) => getComputedStyle(e).opacity !== "1").length);
       expect(hidden).toBe(0);
       await ctx.close();
