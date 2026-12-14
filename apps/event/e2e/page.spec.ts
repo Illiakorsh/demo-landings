@@ -142,9 +142,13 @@ test.describe("marquee (EVT-05)", () => {
     await expect(page.locator(".tape-toggle")).toBeHidden();
     const anim = await page.locator(".tape__track").first().evaluate((el) => getComputedStyle(el).animationName);
     expect(anim).toBe("none");
-    for (const text of ["Seats capped at 40", "Code review on every pull request", "Demo day on Friday"]) {
+    for (const text of ["Seats capped at 40", "Mentor code review with Live tickets", "Demo day on Friday"]) {
       await expect(page.locator(".tapes").getByText(text).first()).toBeVisible();
     }
+    // A3: the old claim was untrue for the Standard ticket and must not come back anywhere on the page.
+    await expect(page.locator("body")).not.toContainText("Code review on every pull request");
+    await expect(page.locator("#week")).not.toContainText("Every pull request gets a code review");
+    await expect(page.locator("#week")).toContainText("Live + code review tickets get written reviews");
     // Nothing is cut off horizontally inside the tape (it wraps instead of clipping).
     const clipped = await page.$$eval(".tape ul", (els) => els.some((e) => e.scrollWidth > e.clientWidth + 1));
     expect(clipped).toBe(false);
