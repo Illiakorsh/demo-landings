@@ -15,7 +15,7 @@ test.describe("registration form (FORM-01..05)", () => {
   test("shows the Demo project note above the submit button and a hidden honeypot", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#register form").getByText("Demo project")).toBeVisible();
-    const hp = page.locator('#register input[name="website"]');
+    const hp = page.locator('#register input[name="hp_extra"]');
     await expect(hp).toHaveCount(1);
     await expect(hp).toHaveAttribute("tabindex", "-1");
     expect(await hp.evaluate((el) => el.getBoundingClientRect().width * el.getBoundingClientRect().height)).toBeLessThanOrEqual(1);

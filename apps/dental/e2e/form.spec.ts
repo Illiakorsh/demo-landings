@@ -86,7 +86,7 @@ test.describe("booking form (FORM-01..05)", () => {
 
   test("honeypot is hidden from humans and 'Demo project' sits above submit", async ({ page }) => {
     await page.goto("/");
-    const hp = page.locator("#book input[name=website]");
+    const hp = page.locator("#book input[name=hp_extra]");
     await expect(hp).toHaveCount(1);
     const box = await hp.boundingBox();
     expect(box === null || box.x < 0 || box.width <= 1 || box.y < 0 || box.height <= 1).toBe(true);

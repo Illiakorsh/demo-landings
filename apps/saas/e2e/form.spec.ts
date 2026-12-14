@@ -90,7 +90,7 @@ test.describe("demo form (FORM-01..05)", () => {
 
   test("honeypot input exists, is hidden from people and assistive tech", async ({ page }) => {
     await page.goto("/");
-    const hp = form(page).locator('input[name="website"]');
+    const hp = form(page).locator('input[name="hp_extra"]');
     await expect(hp).toHaveCount(1);
     await expect(hp).toHaveAttribute("aria-hidden", "true");
     await expect(hp).toHaveAttribute("tabindex", "-1");
