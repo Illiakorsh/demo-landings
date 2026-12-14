@@ -1,0 +1,15 @@
+{
+  "extends": "@demo/config/tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": [
+    "lib",
+    "test",
+    "*.ts"
+  ]
+}
