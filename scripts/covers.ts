@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
+import { captionColor } from "./lib/colors.ts";
 import { fingerprint } from "./lib/git.ts";
 import { SITES, coverCaption, evaluateReport, type LhSummary } from "./lib/report.ts";
 import { isolatedEnv, startApp } from "./lib/serve.ts";
@@ -52,14 +53,16 @@ for (const s of sites) {
     await page.evaluate(() => document.fonts.ready);
     const caption = coverCaption(s.id, verdict.score);
     const [label, ...rest] = caption.split(" · ");
+    const vars = await page.evaluate(() => {
+      const css = getComputedStyle(document.documentElement);
+      const v = (n: string, f: string) => css.getPropertyValue(n).trim() || f;
+      const fg = v("--color-fg", "#1a1a1a");
+      return { bg: v("--color-bg", "#f4f1ea"), fg, accent: v("--color-accent", fg), display: v("--font-display", "system-ui, sans-serif") };
+    });
+    // The label uses the brand accent only where it stays readable (yellow on white does not).
+    const labelColor = captionColor(vars.accent, vars.fg, vars.bg);
     await page.evaluate(
-      ({ name, label, rest, desktop, mobile }) => {
-        const css = getComputedStyle(document.documentElement);
-        const v = (n: string, f: string) => css.getPropertyValue(n).trim() || f;
-        const bg = v("--color-bg", "#f4f1ea");
-        const fg = v("--color-fg", "#1a1a1a");
-        const accent = v("--color-accent", fg);
-        const display = v("--font-display", "system-ui, sans-serif");
+      ({ name, label, rest, desktop, mobile, bg, fg, display, accent }) => {
         document.head.querySelectorAll("script").forEach((n) => n.remove());
         document.body.innerHTML = `
           <div style="position:fixed;inset:0;background:${bg};color:${fg};overflow:hidden;font-family:${display};">
@@ -73,7 +76,7 @@ for (const s of sites) {
             <img src="${mobile}" style="position:absolute;right:96px;top:420px;width:300px;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.35);" />
           </div>`;
       },
-      { name: esc(s.name), label: esc(label!), rest: rest.map(esc), desktop: dataUrl(desktop), mobile: dataUrl(mobile) },
+      { name: esc(s.name), label: esc(label!), rest: rest.map(esc), desktop: dataUrl(desktop), mobile: dataUrl(mobile), ...vars, accent: labelColor },
     );
     await page.waitForFunction(() => [...document.images].every((i) => i.complete));
     const png = await page.screenshot({ clip: { x: 0, y: 0, width: 1600, height: 1200 } });
