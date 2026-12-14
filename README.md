@@ -4,9 +4,9 @@ Three landing pages for three fictional businesses, built as portfolio pieces. E
 
 | | Site | Niche | Live |
 |---|---|---|---|
-| ![Hollowmere Dental Studio](screenshots/dental-cover.png) | **Hollowmere Dental Studio** | Dental clinic: services, prices, booking form | coming soon |
-| ![Tracelane](screenshots/saas-cover.png) | **Tracelane** | SaaS product analytics: pricing toggle, comparison table, demo form | coming soon |
-| ![Shipwright Sprint](screenshots/event-cover.png) | **Shipwright Sprint** | Five-day online course: live countdown, programme, tickets, registration | coming soon |
+| ![Hollowmere Dental Studio](screenshots/dental-cover.png) | **Hollowmere Dental Studio** | Dental clinic: services, prices, booking form | [hollowmere-dental-demo.vercel.app](https://hollowmere-dental-demo.vercel.app) |
+| ![Tracelane](screenshots/saas-cover.png) | **Tracelane** | SaaS product analytics: pricing toggle, comparison table, demo form | [tracelane-demo.vercel.app](https://tracelane-demo.vercel.app) |
+| ![Shipwright Sprint](screenshots/event-cover.png) | **Shipwright Sprint** | Five-day online course: live countdown, programme, tickets, registration | [shipwright-sprint-demo.vercel.app](https://shipwright-sprint-demo.vercel.app) |
 
 All companies, people, prices and reviews are made up. Every page says so in the footer and above the form's submit button.
 
