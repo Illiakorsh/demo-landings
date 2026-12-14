@@ -50,6 +50,7 @@ h3 {
 }
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 ul,
 ol {
