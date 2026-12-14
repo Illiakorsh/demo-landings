@@ -20,9 +20,11 @@ export default function Privacy() {
           delivered to the portfolio owner via Telegram. Please do not enter sensitive information.
         </p>
         <h2>What is collected</h2>
-        <p>Only what you type into the form: name, phone number, chosen service, optional date, time of day, email and comment, plus the page address and your browser language.</p>
+        <p>What you type into the form: name, phone number, chosen service, optional date, time of day, email and comment. Along with it the site adds the time of the request, the page address and your browser language, and works out your country from your IP address.</p>
         <h2>Where it goes</h2>
-        <p>One Telegram message to the portfolio owner. Nothing is stored in a database, sold or shared.</p>
+        <p>Each submission becomes one Telegram message to the portfolio owner. It contains the form fields you filled in, the time of the submission (UTC), the page address you sent it from, your browser language and the country derived from your IP address.</p>
+        <h2>Rate limiting</h2>
+        <p>To limit spam, your IP address is held for 10 minutes in Upstash Redis, only to count requests per network address when the site runs in production. It is not stored in any other database, and your messages are not sold, shared or used for marketing.</p>
         <h2>Cookies and analytics</h2>
         <p>This site does not use cookies. When hosted on Vercel it counts page views only, without identifying you.</p>
       </div>

@@ -36,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="wrap foot">
             <p>Demo project — {SITE.name} is a fictional company.</p>
             <p className="foot-meta">
-              {SITE.name} Ltd, 14 Quay Street, Port Ellery · <a href="mailto:hello@example.com">hello@example.com</a> ·{" "}
+              {SITE.name} Ltd, 9 Lantern Row, Port Ellery · <a href="mailto:team@example.com">team@example.com</a> ·{" "}
               <Link href="/privacy">Privacy</Link>
             </p>
           </div>

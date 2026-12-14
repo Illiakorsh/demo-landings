@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { PLANS, TEAM_SIZES, useLeadForm } from "@demo/lead-form/client";
 import { Reveal } from "./Reveal";
 
@@ -8,11 +9,15 @@ export function DemoForm() {
   const lead = useLeadForm("saas", { initialValues: { plan: "Team" } });
   const { values, errors, status, fieldProps, setValue, errorId, inputId } = lead;
   const sending = status === "submitting";
+  const successRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status === "success") successRef.current?.focus();
+  }, [status]);
   const firstName = String(values.name ?? "").trim().split(/\s+/)[0] ?? "";
 
   const err = (name: "email" | "name" | "teamSize" | "plan" | "message") =>
     errors[name] ? (
-      <p className="err" id={errorId(name)}>
+      <p className="err" id={errorId(name)} role="alert">
         {errors[name]}
       </p>
     ) : null;
@@ -26,15 +31,16 @@ export function DemoForm() {
           <ul className="plain demo-facts">
             <li><span className="num dim">30 min</span> Screen share, no slides</li>
             <li><span className="num dim">1 day</span> Typical time to reply</li>
-            <li><span className="num dim">0 $</span> No card, no trial clock</li>
+            <li><span className="num dim">$0</span> No card, no trial clock</li>
           </ul>
           <p className="contact">
-            Prefer email? <a href="mailto:hello@example.com">hello@example.com</a> or call <a href="tel:+15550142">555-0142</a>.
+            Prefer email? <a href="mailto:team@example.com">team@example.com</a> or call <a href="tel:+15550177">555-0177</a>.
           </p>
         </Reveal>
 
         <form
           noValidate
+          {...lead.formProps}
           className="form"
           onSubmit={(e) => {
             e.preventDefault();
@@ -42,11 +48,10 @@ export function DemoForm() {
           }}
         >
           {status === "success" ? (
-            <div role="status" className="success">
+            <div role="status" className="success" tabIndex={-1} ref={successRef}>
               <h3>Thanks, {firstName}.</h3>
               <p>
-                We will email {String(values.email ?? "")} within one business day to find a time. This is a demo, so a real person at the
-                portfolio owner will see it, not a sales team.
+                This is a demo, so no one will call, but your request did reach the owner&apos;s Telegram.
               </p>
               <button type="button" className="btn btn-ghost" onClick={lead.reset}>
                 Send another

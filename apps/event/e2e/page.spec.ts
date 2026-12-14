@@ -85,21 +85,91 @@ test.describe("countdown (EVT-03, EVT-04)", () => {
       if (clock) await page.clock.install({ time: clock });
       await page.goto("/");
       await page.waitForLoadState("networkidle");
-      await expect(page.locator('#timer [data-unit="s"]')).toHaveText(/^\d\d$/);
+      // A clock past the server start (2031) shows the "started" notice instead of digits (A2).
+      if (clock) await expect(page.locator("#timer").getByRole("status")).toContainText("This cohort has started");
+      else await expect(page.locator('#timer [data-unit="s"]')).toHaveText(/^\d\d$/);
       expect(problems, `clock ${clock?.toISOString() ?? "real"}`).toEqual([]);
       await ctx.close();
     }
   });
 
-  test("the browser recomputes the start from its own clock, so a stale cached page never reaches zero", async ({ browser }) => {
-    const ctx = await browser.newContext();
-    const page = await ctx.newPage();
-    await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
-    await page.goto("/");
-    await expect(page.locator("#timer")).toHaveAttribute("data-cohort-start", "2030-01-28T00:00:00.000Z");
-    await expect(page.locator("#timer-date")).toHaveText("Mon 28 Jan");
-    await expect(page.locator('#timer [data-unit="d"]')).toHaveText("27");
-    await ctx.close();
+  test("a visitor with a skewed clock still sees the server's start date, with no hydration errors", async ({ browser, request }) => {
+    const html = await (await request.get("/")).text();
+    const serverIso = /data-cohort-start="([^"]+)"/.exec(html)![1]!;
+    for (const skew of [10 * DAY]) {
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
+      const problems = watchConsole(page);
+      await page.clock.install({ time: new Date(Date.now() + skew) });
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator("#timer")).toHaveAttribute("data-cohort-start", serverIso);
+      const long = await page.locator("#timer-sr").textContent();
+      const d = new Date(serverIso);
+      expect(long).toContain(`${d.getUTCDate()}`);
+      await expect(page.locator("#timer-date")).toHaveText(/^Mon \d{1,2} [A-Z][a-z]{2}$/);
+      // Never negative, whatever the clock says.
+      for (const u of ["d", "h", "m", "s"]) await expect(page.locator(`#timer [data-unit="${u}"]`)).toHaveText(/^\d\d$/);
+      expect(problems, `skew ${skew / DAY} d`).toEqual([]);
+      await ctx.close();
+    }
+  });
+
+  test("a clock at or past the server start never shows that cohort as upcoming", async ({ browser, request }) => {
+    const html = await (await request.get("/")).text();
+    const serverIso = /data-cohort-start="([^"]+)"/.exec(html)![1]!;
+    const start = Date.parse(serverIso);
+    const d = new Date(start);
+    const dayAndMonth = `${d.getUTCDate()} ${d.toLocaleString("en-GB", { month: "long", timeZone: "UTC" })}`;
+    for (const time of [start, start + 9 * DAY]) {
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
+      const problems = watchConsole(page);
+      await page.clock.install({ time: new Date(time) });
+      await page.route("**/api/lead", (r) => r.fulfill({ status: 200, json: { ok: true } }));
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+
+      const timer = page.locator("#timer");
+      await expect(timer.getByRole("status")).toHaveText("This cohort has started. Reload the page for the next start date.");
+      await expect(timer.locator("[data-unit]")).toHaveCount(0);
+      await expect(timer).not.toContainText("starts");
+      await expect(timer).not.toContainText("-");
+      await expect(timer).toHaveAttribute("data-cohort-start", serverIso);
+
+      await page.getByLabel("Name", { exact: true }).fill("Alex Rivera");
+      await page.getByLabel("Email", { exact: true }).fill("alex@example.com");
+      await page.getByRole("radio", { name: /^Standard/ }).check();
+      await page.locator('#register button[type="submit"]').click();
+      await page.clock.runFor(5000);
+      const done = page.getByRole("status").filter({ hasText: "You're on the list" });
+      await expect(done).toContainText("This cohort has already started");
+      await expect(done).not.toContainText(dayAndMonth);
+      await expect(done).not.toContainText("before the start");
+      expect(problems).toEqual([]);
+      await ctx.close();
+    }
+  });
+
+  test("visitors in different time zones see the identical cohort date, with no hydration errors", async ({ browser }) => {
+    const seen: { iso: string | null; visible: string; spoken: string | null }[] = [];
+    for (const timezoneId of ["America/Los_Angeles", "Asia/Tokyo"]) {
+      const ctx = await browser.newContext({ timezoneId });
+      const page = await ctx.newPage();
+      const problems = watchConsole(page);
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      expect(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)).toBe(timezoneId);
+      await expect(page.locator('#timer [data-unit="s"]')).toHaveText(/^\d\d$/);
+      seen.push({
+        iso: await page.locator("#timer").getAttribute("data-cohort-start"),
+        visible: await page.locator("#timer-date").innerText(),
+        spoken: await page.locator("#timer-sr").textContent(),
+      });
+      expect(problems, timezoneId).toEqual([]);
+      await ctx.close();
+    }
+    expect(seen[0]).toEqual(seen[1]);
   });
 
   test("home is statically served with hourly revalidation", async ({ request }) => {
@@ -130,9 +200,13 @@ test.describe("marquee (EVT-05)", () => {
     await expect(page.locator(".tape-toggle")).toBeHidden();
     const anim = await page.locator(".tape__track").first().evaluate((el) => getComputedStyle(el).animationName);
     expect(anim).toBe("none");
-    for (const text of ["Seats capped at 40", "Code review on every pull request", "Demo day on Friday"]) {
+    for (const text of ["Seats capped at 40", "Mentor code review with Live tickets", "Demo day on Friday"]) {
       await expect(page.locator(".tapes").getByText(text).first()).toBeVisible();
     }
+    // A3: the old claim was untrue for the Standard ticket and must not come back anywhere on the page.
+    await expect(page.locator("body")).not.toContainText("Code review on every pull request");
+    await expect(page.locator("#week")).not.toContainText("Every pull request gets a code review");
+    await expect(page.locator("#week")).toContainText("Live + code review tickets get written reviews");
     // Nothing is cut off horizontally inside the tape (it wraps instead of clipping).
     const clipped = await page.$$eval(".tape ul", (els) => els.some((e) => e.scrollWidth > e.clientWidth + 1));
     expect(clipped).toBe(false);
@@ -156,4 +230,16 @@ test.describe("tickets (EVT-02)", () => {
       await expect(page.locator("#register")).toBeInViewport({ ratio: 0.2 });
     });
   }
+});
+
+test.describe("Open Graph image (SEO-03)", () => {
+  test("renders a 1200x630 PNG with 200", async ({ request }) => {
+    const res = await request.get("/opengraph-image");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/png");
+    const png = await res.body();
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+  });
 });

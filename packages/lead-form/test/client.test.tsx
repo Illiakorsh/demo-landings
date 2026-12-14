@@ -193,3 +193,33 @@ describe("prefill (SAS-03, EVT-02)", () => {
     expect(result.current.values.ticket).toBe("Standard");
   });
 });
+
+describe("honeypot field (B1)", () => {
+  it("uses a non-semantic name browsers will not autofill, and autoComplete off", () => {
+    const { result } = setup();
+    const p = result.current.honeypotProps;
+    const autofillTokens = [
+      "website", "url", "email", "name", "phone", "address", "company",
+      "tel", "organization", "street", "city", "zip", "postal", "country", "given", "family", "username", "password", "cc-",
+    ];
+    for (const token of autofillTokens) expect(p.name.toLowerCase(), token).not.toContain(token);
+    expect(p.autoComplete).toBe("off");
+    expect(p.tabIndex).toBe(-1);
+    expect(p["aria-hidden"]).toBe(true);
+  });
+});
+
+describe("reset (B6)", () => {
+  it("resets to the latest initialValues, not a stale first-render closure", () => {
+    const t = 0;
+    const { result, rerender } = renderHook(
+      ({ initial }: { initial: { ticket: string } }) =>
+        useLeadForm("event", { initialValues: initial, now: () => t }),
+      { initialProps: { initial: { ticket: "Standard" } } },
+    );
+    rerender({ initial: { ticket: "Team of 3" } });
+    act(() => result.current.setValue("ticket", "Live + code review"));
+    act(() => result.current.reset());
+    expect(result.current.values.ticket).toBe("Team of 3");
+  });
+});

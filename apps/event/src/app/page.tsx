@@ -34,7 +34,7 @@ export default function Home() {
           </h1>
           <p className="lede">
             A live online build week for working developers. <b>Plan on Monday, build through Thursday, demo on Friday.</b>{" "}
-            Mentors review your pull requests along the way, so what you ship holds up in an interview.
+            Mentors review pull requests live in the open sessions, so what you ship holds up in an interview.
           </p>
           <div className="actions">
             <a className="btn" href="#tickets">
@@ -213,7 +213,7 @@ export default function Home() {
             </p>
             <ul className="next">
               <li>Takes under a minute. No card needed now.</li>
-              <li>Questions first? Write to hello@example.com.</li>
+              <li>Questions first? Write to crew@example.com.</li>
             </ul>
           </div>
           <div data-reveal>

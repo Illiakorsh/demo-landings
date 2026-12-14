@@ -36,9 +36,9 @@ export const TICKET_LIST: Ticket[] = [
 export const WEEK = [
   { day: "Mon", title: "Plan", text: "Pick a project idea, scope it with a mentor, set up the repo." },
   { day: "Tue", title: "Build", text: "Live session at 10:00 UTC, then build the core feature." },
-  { day: "Wed", title: "Review", text: "Every pull request gets a code review from a mentor." },
+  { day: "Wed", title: "Review", text: "Pull requests reviewed live; Live + code review tickets get written reviews." },
   { day: "Thu", title: "Deploy", text: "Ship it to a public URL and fix what breaks." },
-  { day: "Fri", title: "Demo day", text: "Show the project live and get written feedback.", highlight: true },
+  { day: "Fri", title: "Demo day", text: "Show the project live to the group and the mentors.", highlight: true },
 ] as const;
 
 export const PROGRAMME = [
@@ -60,7 +60,7 @@ export const PROGRAMME = [
     day: "Wednesday",
     title: "Review",
     time: "10:00–13:00 UTC live",
-    points: ["How to read and answer a code review", "Mentors review pull requests in the open session", "Fix, push and merge what was flagged"],
+    points: ["How to read and answer a code review", "Mentors review pull requests live in the open session", "Fix, push and merge what was flagged"],
     leave: "A reviewed pull request, merged",
   },
   {
@@ -118,16 +118,16 @@ export const FAQ = [
   },
   {
     q: "Is there a certificate?",
-    a: "No. You leave with a deployed project, a reviewed pull request history and written feedback you can show.",
+    a: "No. You leave with a deployed project, a project you can show; Live tickets add written feedback.",
   },
   {
     q: "Can my company pay by invoice?",
-    a: "Yes. Pick the Team of 3 ticket or write to hello@example.com and we will send an invoice.",
+    a: "Yes. Pick the Team of 3 ticket or write to crew@example.com and we will send an invoice.",
   },
 ] as const;
 
 export const TAPE_BLACK = ["Seats capped at 40", "Recordings kept for 12 months", "Team of 3 for $649", "Async-friendly afternoons"];
-export const TAPE_YELLOW = ["Live sessions every morning", "Code review on every pull request", "Deploy by Thursday", "Demo day on Friday"];
+export const TAPE_YELLOW = ["Live sessions every morning", "Mentor code review with Live tickets", "Deploy by Thursday", "Demo day on Friday"];
 
 export const NAV = [
   { href: "/#programme", label: "Programme" },

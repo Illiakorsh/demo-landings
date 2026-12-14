@@ -34,6 +34,8 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {}) {
   const { initialValues = {} as FormValues<S>, endpoint = "/api/lead" } = options;
+  const initialRef = useRef(initialValues);
+  initialRef.current = initialValues;
   const fetchRef = useRef(options.fetch);
   const nowRef = useRef(options.now ?? (() => performance.now()));
   const mountedAt = useRef<number | null>(null);
@@ -46,7 +48,18 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
   const [honeypot, setHoneypot] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<FormStatus>("idle");
+  // Bumped whenever a submit is rejected by field errors (client or server) so focus can follow.
+  const [invalidTick, setInvalidTick] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (invalidTick === 0) return;
+    // Radio groups have no valid aria-invalid, so their inputs carry data-invalid instead.
+    document
+      .getElementById(`${idBase}-form`)
+      ?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]')
+      ?.focus();
+  }, [invalidTick, idBase]);
 
   useEffect(() => {
     mountedAt.current ??= nowRef.current();
@@ -78,6 +91,7 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
     const check = parseLead(site, valuesRef.current);
     if (!check.ok) {
       setErrors(check.fieldErrors);
+      setInvalidTick((n) => n + 1);
       return;
     }
     inFlight.current = true;
@@ -122,6 +136,7 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
       if (data && !data.ok && data.fieldErrors) {
         setErrors(data.fieldErrors);
         setStatus("idle");
+        setInvalidTick((n) => n + 1);
         return;
       }
       setErrorMessage(data && !data.ok && data.message ? data.message : MESSAGES["delivery-failed"]);
@@ -146,7 +161,7 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
 
   /** Spread on a visually hidden input. Humans never see or fill it. */
   const honeypotProps = {
-    name: "website",
+    name: "hp_extra",
     tabIndex: -1,
     autoComplete: "off",
     "aria-hidden": true,
@@ -155,10 +170,11 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
   } as const;
 
   const reset = useCallback(() => {
-    setValues(initialValues);
+    setValues(initialRef.current);
     setErrors({});
     setErrorMessage(null);
     setStatus("idle");
+    setHoneypot("");
   }, []);
 
   return {
@@ -174,5 +190,7 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
     inputId,
     errorId,
     honeypotProps,
+    /** Spread on the <form>: after a rejected submit the first invalid field inside it gets focus. */
+    formProps: { id: `${idBase}-form` },
   };
 }

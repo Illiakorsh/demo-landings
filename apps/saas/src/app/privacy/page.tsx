@@ -21,14 +21,19 @@ export default function Privacy() {
         </p>
         <h2>What the form collects</h2>
         <p>
-          Your email, name, team size, chosen plan and an optional message. Nothing else is asked for, and you should not enter
-          sensitive information.
+          Your email, name, team size, chosen plan and an optional message. Along with it the site adds the time of the request, the
+          page address and your browser language, and works out your country from your IP address. You should not enter sensitive
+          information.
         </p>
         <h2>Where it goes</h2>
         <p>
-          Messages are delivered to the portfolio owner through a private Telegram chat. They are not sold, shared with advertisers or
-          used for marketing. A hidden field and a minimum fill time are used to filter automated spam, and requests are rate limited
-          per network address.
+          Each submission is delivered to the portfolio owner as one message in a private Telegram chat. It contains the form fields you filled in, the time of the submission (UTC), the page address you sent it from, your browser language and the country derived from your IP address.
+          It is not sold, shared with advertisers or used for marketing. A hidden field and a minimum fill time are used to filter
+          automated spam.
+        </p>
+        <h2>Rate limiting</h2>
+        <p>
+          To limit spam, your IP address is held for 10 minutes in Upstash Redis, only to count requests per network address when the site runs in production. It is not stored in any other database, and your messages are not sold, shared or used for marketing.
         </p>
         <h2>Cookies and analytics</h2>
         <p>
@@ -37,7 +42,7 @@ export default function Privacy() {
         </p>
         <h2>Contact</h2>
         <p>
-          Questions about this demo: <a href="mailto:hello@example.com">hello@example.com</a>.
+          Questions about this demo: <a href="mailto:team@example.com">team@example.com</a>.
         </p>
       </div>
     </main>

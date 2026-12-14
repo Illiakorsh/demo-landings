@@ -2,7 +2,7 @@ import { Reveal } from "./Reveal";
 
 /** Fictional wordmarks, drawn as text and SVG in one muted tone. */
 const MARKS = [
-  { name: "Brightloom", node: <span className="wm wm-1">Brightloom</span> },
+  { name: "Quillmarsh", node: <span className="wm wm-1">Quillmarsh</span> },
   {
     name: "Halden & Co",
     node: (

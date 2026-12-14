@@ -90,10 +90,56 @@ test.describe("demo form (FORM-01..05)", () => {
 
   test("honeypot input exists, is hidden from people and assistive tech", async ({ page }) => {
     await page.goto("/");
-    const hp = form(page).locator('input[name="website"]');
+    const hp = form(page).locator('input[name="hp_extra"]');
     await expect(hp).toHaveCount(1);
     await expect(hp).toHaveAttribute("aria-hidden", "true");
     await expect(hp).toHaveAttribute("tabindex", "-1");
     await expect(hp).not.toBeInViewport();
+  });
+});
+
+test.describe("demo form accessibility (A4)", () => {
+  const ok = (r: import("@playwright/test").Route) => r.fulfill({ status: 200, json: { ok: true } });
+
+  test("a failed client submit focuses the first invalid field and announces errors", async ({ page }) => {
+    await page.goto("/");
+    await form(page).getByRole("button", { name: "Book a demo" }).click();
+    const email = form(page).getByLabel("Work email");
+    await expect(email).toBeFocused();
+    const id = await email.getAttribute("aria-describedby");
+    await expect(page.locator(`[id="${id}"]`)).toHaveAttribute("role", "alert");
+  });
+
+  test("a server 422 focuses the first invalid field", async ({ page }) => {
+    await page.route("**/api/lead", (r) =>
+      r.fulfill({ status: 422, json: { ok: false, error: "invalid", message: "Check fields.", fieldErrors: { name: "Please enter your name." } } }),
+    );
+    await page.goto("/");
+    await fillValid(page);
+    await form(page).getByRole("button", { name: "Book a demo" }).click();
+    await expect(form(page).getByLabel("Your name")).toBeFocused({ timeout: 10_000 });
+  });
+
+  test("after success the success region has focus", async ({ page }) => {
+    await page.route("**/api/lead", ok);
+    await page.goto("/");
+    await fillValid(page);
+    await form(page).getByRole("button", { name: "Book a demo" }).click();
+    await expect(form(page).getByRole("status")).toBeFocused({ timeout: 10_000 });
+  });
+
+  test("focus stays on the field while sending", async ({ page }) => {
+    await page.route("**/api/lead", async (r) => {
+      await new Promise((res) => setTimeout(res, 1200));
+      await ok(r);
+    });
+    await page.goto("/");
+    await fillValid(page);
+    const name = form(page).getByLabel("Your name");
+    await name.focus();
+    await page.keyboard.press("Enter");
+    await expect(form(page).locator(".spinner")).toBeVisible();
+    await expect(name).toBeFocused();
+    await expect(form(page).getByRole("button", { name: /Book a demo/ })).toBeDisabled();
   });
 });

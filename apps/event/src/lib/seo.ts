@@ -26,7 +26,7 @@ export function courseJsonLd(startMs: number) {
     hasCourseInstance: {
       "@type": "CourseInstance",
       courseMode: "Online",
-      courseWorkload: "PT25H",
+      courseWorkload: "PT15H",
       startDate: iso(startMs),
       endDate: iso(startMs + 4 * 86_400_000),
       instructor: [{ "@type": "Person", name: "Odalys Marchetti" }],
