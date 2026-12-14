@@ -88,6 +88,8 @@ Each app is a separate Next.js project and a separate Vercel project. Everything
 4. The message is formatted as Telegram HTML with every value escaped, a `[Dental]`, `[SaaS]` or `[Event]` prefix, the UTC time, the page URL, the browser language and the visitor's country. It is trimmed to Telegram's 4096-character limit without breaking an HTML entity.
 5. It is sent with an 8-second timeout. If Telegram fails, the visitor sees a clear error with "Try again", and what they typed stays in the form. The bot token is never logged.
 
+**Demo behaviour: the 3-second wait.** The server treats a form sent less than 3 seconds after it appeared as a bot. If a visitor is faster than that, the form simply shows its spinner until the 3 seconds have passed and then sends, so a real person never sees a "too fast" error. It is a light filter for a demo, not real bot protection: a script can report any timing it likes. The honeypot and the rate limit are the other two layers.
+
 Without Telegram keys outside production, the form still shows success and the server logs `Telegram not configured`, so previews work without secrets. A production build (`VERCEL_ENV=production`) fails if any of the four variables is missing.
 
 ## Running locally
