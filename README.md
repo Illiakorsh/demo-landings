@@ -53,6 +53,14 @@ Bright editorial: white page, black type, saturated yellow, condensed Bricolage 
 Mobile, median of three runs, from the latest `pnpm test:lh` report:
 
 <!-- lighthouse:start -->
+| Site | Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|---|
+| Hollowmere | `/` | 100 | 100 | 100 | 100 | 1.21 s | 0 | 5 ms |
+| Hollowmere | `/privacy` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 4 ms |
+| Tracelane | `/` | 100 | 100 | 100 | 100 | 0.91 s | 0 | 3 ms |
+| Tracelane | `/privacy` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 6 ms |
+| Shipwright Sprint | `/` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 31 ms |
+| Shipwright Sprint | `/privacy` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 6 ms |
 <!-- lighthouse:end -->
 
 ## Stack
