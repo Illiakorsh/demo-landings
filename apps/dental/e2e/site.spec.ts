@@ -78,13 +78,16 @@ test.describe("dental landing", () => {
     await expect(page).toHaveURL(/#book$/);
   });
 
-  test("mobile menu toggles", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "mobile only");
-    await page.goto("/");
-    const btn = page.getByRole("button", { name: "Menu" });
-    await expect(btn).toHaveAttribute("aria-expanded", "false");
-    await btn.click();
-    await expect(btn).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#mobile-menu").getByRole("link", { name: "Prices" })).toBeVisible();
+  test.describe("narrow viewport", () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test("mobile menu toggles", async ({ page }) => {
+      await page.goto("/");
+      const btn = page.getByRole("button", { name: "Menu" });
+      await expect(btn).toHaveAttribute("aria-expanded", "false");
+      await btn.click();
+      await expect(btn).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator("#mobile-menu").getByRole("link", { name: "Prices" })).toBeVisible();
+    });
   });
 });
