@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "rm -rf .next/server/route-cache && next start -p 3103",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --passWithNoTests && playwright test --project=chromium-desktop --project=chromium-mobile",
     "test:webkit": "playwright test --project=webkit-desktop --project=webkit-mobile"
   },
