@@ -36,9 +36,16 @@
     },
     "test": {
       "dependsOn": [
-        "^build"
+        "^build",
+        "build"
       ],
       "outputs": []
+    },
+    "test:webkit": {
+      "dependsOn": [
+        "build"
+      ],
+      "cache": false
     }
   }
 }
