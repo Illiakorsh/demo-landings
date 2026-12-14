@@ -50,7 +50,7 @@ Bright editorial: white page, black type, saturated yellow, condensed Bricolage 
 
 ### Lighthouse
 
-Mobile, median of three runs, from the latest `pnpm test:lh` report:
+Mobile, median of five runs, from the latest `pnpm test:lh` report:
 
 <!-- lighthouse:start -->
 | Site | Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
@@ -126,7 +126,7 @@ To make the forms deliver to Telegram, copy `.env.example` to `apps/<site>/.env.
 ```bash
 pnpm test           # unit tests + Playwright e2e (Chromium desktop 1440 and mobile 390)
 pnpm test:webkit    # the same e2e suites in WebKit (desktop and iPhone)
-pnpm test:lh        # Lighthouse mobile, median of 3, fails below 95 in any category
+pnpm test:lh        # Lighthouse mobile, median of 5, fails below 95 in any category
 pnpm lint && pnpm typecheck
 ```
 

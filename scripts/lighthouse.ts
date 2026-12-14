@@ -1,6 +1,6 @@
 /**
  * pnpm test:lh [site...]
- * Lighthouse (mobile, default simulated throttling) on / and /privacy, 3 runs each;
+ * Lighthouse (mobile, default simulated throttling) on / and /privacy, 5 runs each, one after another;
  * the median run by performance score is reported and asserted (Q-02).
  * Chromium comes from Playwright and is driven over CDP, so WSL never falls back to Windows Chrome.
  * Writes reports/lighthouse/<site>.json (read by covers and README).
@@ -13,7 +13,7 @@ import { fingerprint } from "./lib/git.ts";
 import { CATEGORIES, LH_PAGES, MIN_SCORE, SITES, type LhSummary, type PageScores, type SiteId } from "./lib/report.ts";
 import { isolatedEnv, startApp } from "./lib/serve.ts";
 
-const RUNS = 3;
+const RUNS = 5;
 const LIMITS = { lcp: 2500, cls: 0.1, tbt: 200 };
 const root = resolve(import.meta.dirname, "..");
 const wanted = process.argv.slice(2);
@@ -38,6 +38,10 @@ async function audit(url: string, port: number): Promise<PageScores> {
       tbt: Math.round(num("total-blocking-time")),
     });
   }
+  console.log(
+    `  runs ${new URL(url).pathname}: performance ${runs.map((r) => Math.round(r.performance * 100)).join(", ")}` +
+      ` · LCP ${runs.map((r) => r.lcp).join(", ")} ms · TBT ${runs.map((r) => r.tbt).join(", ")} ms`,
+  );
   runs.sort((a, b) => a.performance - b.performance || b.lcp - a.lcp);
   return runs[Math.floor(RUNS / 2)]!;
 }
