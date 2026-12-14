@@ -10,6 +10,7 @@ import { sendTelegramMessage } from "./telegram";
 
 export { createMemoryLimiter, RATE_LIMIT } from "./rate-limit";
 export { assertProductionEnv } from "./build-check";
+export { sendTelegramMessage } from "./telegram";
 
 const MAX_BODY_BYTES = 16 * 1024;
 

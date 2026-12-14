@@ -13,7 +13,10 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:webkit": "turbo run test:webkit --concurrency=1",
-    "test:lh": "turbo run build --filter=./apps/* && pnpm --filter @demo/scripts exec node lighthouse.ts"
+    "test:lh": "turbo run build --filter=./apps/* && pnpm --filter @demo/scripts exec node lighthouse.ts",
+    "screenshots": "turbo run build --filter=./apps/* && pnpm --filter @demo/scripts exec node screenshots.ts",
+    "covers": "turbo run build --filter=./apps/* && pnpm --filter @demo/scripts exec node covers.ts",
+    "smoke:telegram": "pnpm --filter @demo/scripts exec tsx smoke-telegram.ts"
   },
   "devDependencies": {
     "turbo": "2.11.14",
