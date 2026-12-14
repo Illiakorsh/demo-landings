@@ -31,3 +31,5 @@ reports/lighthouse/*.tmp
 
 # local preview gallery (not part of the sites)
 previews/
+reports/
+.claude/
