@@ -1,5 +1,5 @@
 import { SITE, siteUrl } from "./site";
-import { TICKET_LIST } from "./content";
+import { MENTORS, TICKET_LIST } from "./content";
 
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
@@ -29,7 +29,7 @@ export function courseJsonLd(startMs: number) {
       courseWorkload: "PT15H",
       startDate: iso(startMs),
       endDate: iso(startMs + 4 * 86_400_000),
-      instructor: [{ "@type": "Person", name: "Odalys Marchetti" }],
+      instructor: MENTORS.map((m) => ({ "@type": "Person", name: m.name })),
       location: { "@type": "VirtualLocation", url },
     },
   };

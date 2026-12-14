@@ -21,7 +21,7 @@ export function Bento() {
           <Reveal className="cell c-overlay">
             <h3>Release overlay</h3>
             <p>Tag a deploy from CI and it lands on every chart as a vertical line. Nothing to annotate by hand.</p>
-            <svg className="ov-chart" viewBox="0 0 560 210" role="img" aria-label="Line chart of daily sessions with three release markers: v2.2, v2.3 and v2.4. The line climbs after v2.4.">
+            <svg className="ov-chart" viewBox="0 0 560 210" role="img" aria-label="Line chart of daily events with three release markers: v2.2, v2.3 and v2.4. The line climbs after v2.4.">
               <g stroke="var(--line)">
                 <line x1="0" x2="560" y1="40" y2="40" />
                 <line x1="0" x2="560" y1="95" y2="95" />

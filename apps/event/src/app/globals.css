@@ -838,6 +838,10 @@ mark {
   float: left;
   width: 100%;
 }
+/* Two classes, to win over the `.field label { padding: 0 }` reset. */
+.field .pick {
+  padding: 0.5rem 0.8rem;
+}
 .pick {
   display: flex;
   align-items: center;
@@ -974,14 +978,28 @@ mark {
     opacity 0.5s var(--ease-out),
     transform 0.5s var(--ease-out);
 }
+.timeline ul li,
+.ticket-list__inc li {
+  text-wrap: pretty;
+}
 [data-reveal][data-reveal-state="out"] {
   opacity: 0;
   transform: translateY(14px);
 }
 
 @media (max-width: 960px) {
+  /* The section links move to their own row under the brand and the button. */
+  .nav {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
   .nav ul {
-    display: none;
+    order: 3;
+    width: 100%;
+    margin: 0;
+    gap: 1.5rem;
+    font-size: 0.95rem;
   }
   .nav .btn {
     margin-left: auto;

@@ -177,7 +177,7 @@ export default function Home() {
           <div className="sticky" data-reveal>
             <h2 id="faq-title">Questions we hear a lot</h2>
             <p className="intro">
-              Something missing? Call {CONTACT.phone} or ask in the form below.
+              Something missing? Call <a href={CONTACT.phoneHref}>{CONTACT.phone}</a> or ask in the form below.
             </p>
           </div>
           <div className="faq-list">

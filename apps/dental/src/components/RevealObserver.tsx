@@ -1,9 +1,12 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /** Marks [data-reveal] elements with data-in once they scroll into view. No-op styling under reduced motion (see CSS). */
 export function RevealObserver() {
+  // It lives in the layout, so it has to look for new blocks after every in-app navigation.
+  const pathname = usePathname();
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
     if (!("IntersectionObserver" in window)) {
@@ -27,6 +30,6 @@ export function RevealObserver() {
       io.disconnect();
       document.documentElement.removeAttribute("data-reveal-ready");
     };
-  }, []);
+  }, [pathname]);
   return null;
 }
