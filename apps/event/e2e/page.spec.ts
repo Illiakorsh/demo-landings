@@ -173,3 +173,15 @@ test.describe("tickets (EVT-02)", () => {
     });
   }
 });
+
+test.describe("Open Graph image (SEO-03)", () => {
+  test("renders a 1200x630 PNG with 200", async ({ request }) => {
+    const res = await request.get("/opengraph-image");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/png");
+    const png = await res.body();
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+  });
+});
