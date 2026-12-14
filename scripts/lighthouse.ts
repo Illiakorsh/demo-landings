@@ -75,9 +75,10 @@ async function runSite(id: SiteId, appPort: number, cdpPort: number): Promise<bo
 }
 
 let ok = true;
-for (const [i, s] of sites.entries()) {
+for (const s of sites) {
   try {
-    ok = (await runSite(s.id, s.port, 9300 + i)) && ok;
+    // A fixed debugging port per site, so one site can be measured while another is measured elsewhere.
+    ok = (await runSite(s.id, s.port, 9300 + SITES.indexOf(s))) && ok;
   } catch (err) {
     console.error(`✗ ${s.id}: ${err instanceof Error ? err.message : err}`);
     ok = false;

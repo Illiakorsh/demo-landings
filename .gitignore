@@ -28,3 +28,6 @@ reports/lighthouse/*.tmp
 .vercel/
 .DS_Store
 *.log
+
+# local preview gallery (not part of the sites)
+previews/
