@@ -43,6 +43,12 @@ test.describe("sections (SAS-01)", () => {
     await expect(heads).toHaveText(["Feature", "Free", "Team", "Scale", "Enterprise"]);
   });
 
+  test("trusted-by wordmarks are fictional: no real company names (B7)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("body")).not.toContainText("Brightloom");
+    await expect(page.locator("#trusted")).toContainText("Quillmarsh");
+  });
+
   test("trusted-by wordmarks are text/SVG, no raster images", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#trusted img")).toHaveCount(0);
