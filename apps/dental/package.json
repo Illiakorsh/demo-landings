@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev -p 3101",
     "build": "next build",
-    "start": "next start -p 3101",
+    "start": "rm -rf .next/server/route-cache && next start -p 3101",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests && playwright test --project=chromium-desktop --project=chromium-mobile",
