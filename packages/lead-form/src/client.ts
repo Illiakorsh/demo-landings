@@ -34,6 +34,8 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {}) {
   const { initialValues = {} as FormValues<S>, endpoint = "/api/lead" } = options;
+  const initialRef = useRef(initialValues);
+  initialRef.current = initialValues;
   const fetchRef = useRef(options.fetch);
   const nowRef = useRef(options.now ?? (() => performance.now()));
   const mountedAt = useRef<number | null>(null);
@@ -146,7 +148,7 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
 
   /** Spread on a visually hidden input. Humans never see or fill it. */
   const honeypotProps = {
-    name: "website",
+    name: "hp_extra",
     tabIndex: -1,
     autoComplete: "off",
     "aria-hidden": true,
@@ -155,10 +157,11 @@ export function useLeadForm<S extends SiteId>(site: S, options: Options<S> = {})
   } as const;
 
   const reset = useCallback(() => {
-    setValues(initialValues);
+    setValues(initialRef.current);
     setErrors({});
     setErrorMessage(null);
     setStatus("idle");
+    setHoneypot("");
   }, []);
 
   return {
