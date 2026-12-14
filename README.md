@@ -55,12 +55,12 @@ Mobile, median of five runs, from the latest `pnpm test:lh` report:
 <!-- lighthouse:start -->
 | Site | Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|---|
-| Hollowmere | `/` | 100 | 100 | 100 | 100 | 1.21 s | 0 | 7 ms |
-| Hollowmere | `/privacy` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 1 ms |
-| Tracelane | `/` | 100 | 100 | 100 | 100 | 0.91 s | 0 | 4 ms |
+| Hollowmere | `/` | 100 | 100 | 100 | 100 | 1.23 s | 0 | 29 ms |
+| Hollowmere | `/privacy` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 4 ms |
+| Tracelane | `/` | 100 | 100 | 100 | 100 | 0.91 s | 0 | 3 ms |
 | Tracelane | `/privacy` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 2 ms |
-| Shipwright Sprint | `/` | 100 | 100 | 100 | 100 | 0.77 s | 0 | 3 ms |
-| Shipwright Sprint | `/privacy` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 4 ms |
+| Shipwright Sprint | `/` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 4 ms |
+| Shipwright Sprint | `/privacy` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 5 ms |
 <!-- lighthouse:end -->
 
 ## Stack
