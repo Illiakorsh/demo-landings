@@ -135,7 +135,6 @@ ul, ol { padding: 0; list-style: none; }
 .section { padding: clamp(4.5rem, 10vw, 9rem) 0; }
 .wrap { width: min(76rem, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-.kicker { font-size: 0.875rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-sand-deep); font-weight: 600; margin-bottom: 1.1rem; }
 h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.4rem, 4.6vw, 4.2rem); line-height: 1; letter-spacing: -0.012em; text-wrap: balance; }
 .intro { color: var(--color-ink-soft); max-width: 28rem; margin-top: 1.5rem; }
 .sticky { position: sticky; top: 2rem; }
@@ -143,7 +142,6 @@ h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.4rem
 .paper { background: var(--color-paper); }
 .mist { background: var(--color-sage-mist); }
 .sage { background: var(--color-sage); color: var(--color-paper); }
-.sage .kicker { color: var(--color-sand); }
 .sage .intro { color: rgba(251, 246, 236, 0.84); }
 
 /* services: an editorial list, no cards */

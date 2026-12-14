@@ -46,7 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="wrap">
             <p>Demo project — {SITE.name} is a fictional company. No tickets are sold and nothing is charged.</p>
             <p>
-              <Link prefetch={false} href="/privacy">Privacy</Link> · hello@example.com · +1 555-0142 · Port Ellery
+              <Link prefetch={false} href="/privacy">Privacy</Link> · crew@example.com · +1 555-0163 · Online
             </p>
           </div>
         </footer>

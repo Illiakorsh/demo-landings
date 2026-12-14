@@ -213,7 +213,7 @@ export default function Home() {
             </p>
             <ul className="next">
               <li>Takes under a minute. No card needed now.</li>
-              <li>Questions first? Write to hello@example.com.</li>
+              <li>Questions first? Write to crew@example.com.</li>
             </ul>
           </div>
           <div data-reveal>

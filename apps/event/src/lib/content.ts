@@ -122,7 +122,7 @@ export const FAQ = [
   },
   {
     q: "Can my company pay by invoice?",
-    a: "Yes. Pick the Team of 3 ticket or write to hello@example.com and we will send an invoice.",
+    a: "Yes. Pick the Team of 3 ticket or write to crew@example.com and we will send an invoice.",
   },
 ] as const;
 
