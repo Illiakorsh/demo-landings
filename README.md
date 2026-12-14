@@ -153,6 +153,7 @@ GitHub Actions runs lint, typecheck and the tests on every push and pull request
 Create one Vercel project per app, all from this repository:
 
 1. Import the repository and set **Root Directory** to `apps/dental`, `apps/saas` or `apps/event`. Vercel detects Next.js, pnpm and Turborepo.
+   Each app has a `vercel.json` that pins its functions to Frankfurt (`fra1`); keep the Upstash database in the same region (`eu-central-1`).
 2. Add the four environment variables above for Production (and Preview, if previews should deliver too).
 3. Deploy. The production build stops with a clear message if a variable is missing.
 4. In the project's **Analytics** tab, enable Web Analytics. It counts page views without cookies; the free Hobby plan includes 50,000 events a month.
