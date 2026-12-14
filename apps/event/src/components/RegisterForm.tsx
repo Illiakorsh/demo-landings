@@ -38,7 +38,7 @@ export function RegisterForm({ startIso }: { startIso: string }) {
 
   const ticketError = errors.ticket;
   return (
-    <form className="form-card" onSubmit={onSubmit} noValidate aria-busy={sending || undefined}>
+    <form className="form-card" {...form.formProps} onSubmit={onSubmit} noValidate aria-busy={sending || undefined}>
       <div className="field">
         <label htmlFor={fieldProps("name").id}>Name</label>
         <input
@@ -47,10 +47,10 @@ export function RegisterForm({ startIso }: { startIso: string }) {
           autoComplete="name"
           value={String(values.name ?? "")}
           onChange={(e) => setValue("name", e.target.value)}
-          disabled={sending}
+          readOnly={sending}
         />
         {errors.name ? (
-          <p className="error" id={errorId("name")}>
+          <p className="error" role="alert" id={errorId("name")}>
             {errors.name}
           </p>
         ) : null}
@@ -65,16 +65,16 @@ export function RegisterForm({ startIso }: { startIso: string }) {
           inputMode="email"
           value={String(values.email ?? "")}
           onChange={(e) => setValue("email", e.target.value)}
-          disabled={sending}
+          readOnly={sending}
         />
         {errors.email ? (
-          <p className="error" id={errorId("email")}>
+          <p className="error" role="alert" id={errorId("email")}>
             {errors.email}
           </p>
         ) : null}
       </div>
 
-      <fieldset className="field tickets-pick" aria-describedby={ticketError ? errorId("ticket") : undefined} disabled={sending}>
+      <fieldset className="field tickets-pick" aria-describedby={ticketError ? errorId("ticket") : undefined} aria-disabled={sending || undefined}>
         <legend>Ticket</legend>
         {TICKETS.map((t) => (
           <label key={t} className="pick">
@@ -83,14 +83,18 @@ export function RegisterForm({ startIso }: { startIso: string }) {
               name="ticket"
               value={t}
               checked={values.ticket === t}
-              onChange={() => setValue("ticket", t)}
+              data-invalid={ticketError ? "true" : undefined}
+              aria-describedby={ticketError ? errorId("ticket") : undefined}
+              onChange={() => {
+                if (!sending) setValue("ticket", t);
+              }}
             />
             <span className="pick__name">{t}</span>
             <span className="pick__price">${priceOf(t)}</span>
           </label>
         ))}
         {ticketError ? (
-          <p className="error" id={errorId("ticket")}>
+          <p className="error" role="alert" id={errorId("ticket")}>
             {ticketError}
           </p>
         ) : null}
@@ -107,10 +111,10 @@ export function RegisterForm({ startIso }: { startIso: string }) {
           autoCapitalize="characters"
           value={String(values.promo ?? "")}
           onChange={(e) => setValue("promo", e.target.value)}
-          disabled={sending}
+          readOnly={sending}
         />
         {errors.promo ? (
-          <p className="error" id={errorId("promo")}>
+          <p className="error" role="alert" id={errorId("promo")}>
             {errors.promo}
           </p>
         ) : null}

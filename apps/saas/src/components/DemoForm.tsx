@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { PLANS, TEAM_SIZES, useLeadForm } from "@demo/lead-form/client";
 import { Reveal } from "./Reveal";
 
@@ -8,11 +9,15 @@ export function DemoForm() {
   const lead = useLeadForm("saas", { initialValues: { plan: "Team" } });
   const { values, errors, status, fieldProps, setValue, errorId, inputId } = lead;
   const sending = status === "submitting";
+  const successRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status === "success") successRef.current?.focus();
+  }, [status]);
   const firstName = String(values.name ?? "").trim().split(/\s+/)[0] ?? "";
 
   const err = (name: "email" | "name" | "teamSize" | "plan" | "message") =>
     errors[name] ? (
-      <p className="err" id={errorId(name)}>
+      <p className="err" id={errorId(name)} role="alert">
         {errors[name]}
       </p>
     ) : null;
@@ -35,6 +40,7 @@ export function DemoForm() {
 
         <form
           noValidate
+          {...lead.formProps}
           className="form"
           onSubmit={(e) => {
             e.preventDefault();
@@ -42,7 +48,7 @@ export function DemoForm() {
           }}
         >
           {status === "success" ? (
-            <div role="status" className="success">
+            <div role="status" className="success" tabIndex={-1} ref={successRef}>
               <h3>Thanks, {firstName}.</h3>
               <p>
                 We will email {String(values.email ?? "")} within one business day to find a time. This is a demo, so a real person at the

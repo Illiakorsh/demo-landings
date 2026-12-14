@@ -93,3 +93,48 @@ test.describe("booking form (FORM-01..05)", () => {
     await expect(page.locator("#book form")).toContainText("Demo project");
   });
 });
+
+test.describe("booking form accessibility (A4)", () => {
+  const ok = (r: import("@playwright/test").Route) => r.fulfill({ status: 200, json: { ok: true } });
+
+  test("a failed client submit focuses the first invalid field and announces errors", async ({ page }) => {
+    await page.goto("/");
+    const form = page.locator("#book form");
+    await form.locator("button[type=submit]").click();
+    await expect(form.locator("[name=name]")).toBeFocused();
+    const id = await form.locator("[name=name]").getAttribute("aria-describedby");
+    await expect(page.locator(`[id="${id}"]`)).toHaveAttribute("role", "alert");
+  });
+
+  test("a server 422 focuses the first invalid field", async ({ page }) => {
+    await page.route("**/api/lead", (r) =>
+      r.fulfill({ status: 422, json: { ok: false, error: "invalid", message: "Check fields.", fieldErrors: { phone: "Please enter a phone number." } } }),
+    );
+    await page.goto("/");
+    const form = await fill(page);
+    await form.locator("button[type=submit]").click();
+    await expect(form.locator("[name=phone]")).toBeFocused({ timeout: 10_000 });
+  });
+
+  test("after success the success region has focus", async ({ page }) => {
+    await page.route("**/api/lead", ok);
+    await page.goto("/");
+    const form = await fill(page);
+    await form.locator("button[type=submit]").click();
+    await expect(page.locator("#book [role=status]")).toBeFocused({ timeout: 10_000 });
+  });
+
+  test("focus stays on the field while sending", async ({ page }) => {
+    await page.route("**/api/lead", async (r) => {
+      await new Promise((res) => setTimeout(res, 1200));
+      await ok(r);
+    });
+    await page.goto("/");
+    const form = await fill(page);
+    await form.locator("[name=phone]").focus();
+    await page.keyboard.press("Enter");
+    await expect(form.locator("[data-spinner]")).toBeVisible();
+    await expect(form.locator("[name=phone]")).toBeFocused();
+    await expect(form.locator("button[type=submit]")).toBeDisabled();
+  });
+});

@@ -113,3 +113,55 @@ test.describe("registration form (FORM-01..05)", () => {
     expect(n).toBe(2);
   });
 });
+
+test.describe("registration form accessibility (A4)", () => {
+  test("a failed client submit focuses the first invalid field and announces errors", async ({ page }) => {
+    await page.goto("/#register");
+    await submit(page).click();
+    const name = page.getByLabel("Name", { exact: true });
+    await expect(name).toBeFocused();
+    const id = await name.getAttribute("aria-describedby");
+    await expect(page.locator(`[id="${id}"]`)).toHaveAttribute("role", "alert");
+  });
+
+  test("an invalid ticket choice focuses the first ticket radio", async ({ page }) => {
+    await page.goto("/#register");
+    await page.getByLabel("Name", { exact: true }).fill("Alex Rivera");
+    await page.getByLabel("Email", { exact: true }).fill("alex@example.com");
+    await submit(page).click();
+    await expect(page.getByRole("radio").first()).toBeFocused();
+  });
+
+  test("a server 422 focuses the first invalid field", async ({ page }) => {
+    await page.route("**/api/lead", (r) =>
+      r.fulfill({ status: 422, contentType: "application/json", body: JSON.stringify({ ok: false, error: "invalid", message: "Check fields.", fieldErrors: { email: "Please enter a valid email address." } }) }),
+    );
+    await fill(page);
+    await submit(page).click();
+    await expect(page.getByLabel("Email", { exact: true })).toBeFocused({ timeout: 10_000 });
+  });
+
+  test("after success the success region has focus", async ({ page }) => {
+    await page.route("**/api/lead", ok);
+    await fill(page);
+    await submit(page).click();
+    await expect(page.getByRole("status").filter({ hasText: "You're on the list" })).toBeFocused({ timeout: 10_000 });
+  });
+
+  test("focus stays on the field while sending and inputs are not disabled", async ({ page }) => {
+    await page.route("**/api/lead", async (r) => {
+      await new Promise((res) => setTimeout(res, 1200));
+      await ok(r);
+    });
+    await fill(page);
+    const email = page.getByLabel("Email", { exact: true });
+    await email.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#register [data-spinner]")).toBeVisible();
+    await expect(email).toBeFocused();
+    await expect(email).toHaveJSProperty("disabled", false);
+    await expect(email).toHaveAttribute("readonly", "");
+    await expect(page.locator("#register fieldset")).toHaveJSProperty("disabled", false);
+    await expect(submit(page)).toBeDisabled();
+  });
+});

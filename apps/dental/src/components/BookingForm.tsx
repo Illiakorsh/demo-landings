@@ -30,7 +30,7 @@ export function BookingForm() {
 
   const err = (name: string) =>
     errors[name] ? (
-      <p className="field-error" id={errorId(name)}>
+      <p className="field-error" id={errorId(name)} role="alert">
         {errors[name]}
       </p>
     ) : null;
@@ -39,6 +39,7 @@ export function BookingForm() {
   return (
     <form
       className="form"
+      {...f.formProps}
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -132,7 +133,7 @@ export function BookingForm() {
 
       <div className="hp" aria-hidden="true">
         <label>
-          Website
+          Leave this field empty
           <input type="text" {...honeypotProps} />
         </label>
       </div>
