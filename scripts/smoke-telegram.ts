@@ -3,7 +3,7 @@
  * Sends one real test message per site with the owner's keys. Not part of automated tests.
  * Keys come from the environment or the root .env.local (never committed).
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { formatLeadMessage, type LeadFields } from "@demo/lead-form";
 import { sendTelegramMessage } from "@demo/lead-form/server";
