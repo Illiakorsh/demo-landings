@@ -118,7 +118,7 @@ export const FAQ = [
   },
   {
     q: "Is there a certificate?",
-    a: "No. You leave with a deployed project, a project you can show; Live tickets add written feedback.",
+    a: "No. You leave with a project running at a public URL; the Live + code review ticket adds written feedback after demo day.",
   },
   {
     q: "Can my company pay by invoice?",

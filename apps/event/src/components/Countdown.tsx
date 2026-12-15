@@ -1,5 +1,6 @@
 "use client";
 
+import { COHORT_START_HOUR_UTC } from "@/lib/cohort";
 import { COHORT_LABEL } from "@/lib/content";
 import { useCohort } from "@/lib/use-cohort";
 
@@ -36,7 +37,7 @@ export function Countdown({ startIso }: { startIso: string }) {
           <span id="timer-date">{label.short}</span>
         </p>
         <p className="sr-only" id="timer-sr">
-          {COHORT_LABEL} starts {label.long} at 00:00 UTC.
+          {COHORT_LABEL} starts {label.long} at {String(COHORT_START_HOUR_UTC).padStart(2, "0")}:00 UTC.
         </p>
         <ul className="count" aria-hidden="true">
           {UNITS.map(([key, unit, text]) => (

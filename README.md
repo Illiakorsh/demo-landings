@@ -41,7 +41,7 @@ Dark and technical: near-black with a single amber accent, IBM Plex Sans with IB
 Bright editorial: white page, black type, saturated yellow, condensed Bricolage Grotesque with Hanken Grotesk.
 
 - Countdown to the next cohort, a plain five-day plan, a running tape you can pause, who it is for, a day-by-day programme, mentors, tickets, FAQ.
-- The cohort always starts on the nearest Monday 00:00 UTC that is at least 21 days away, so the countdown never runs out. The date is computed on the server (revalidated hourly) and rechecked in the browser, without hydration mismatches.
+- The cohort always starts on the nearest Monday 10:00 UTC (the time the first live session starts) that is at least 21 days away, so the countdown never runs out. The date is computed on the server (revalidated hourly) and rechecked in the browser, without hydration mismatches.
 - Choosing a ticket opens the registration form with that ticket selected; success shows the start date.
 
 | 1440 | 390 |

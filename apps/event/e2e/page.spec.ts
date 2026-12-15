@@ -55,10 +55,10 @@ test.describe("structure (EVT-01)", () => {
 });
 
 test.describe("countdown (EVT-03, EVT-04)", () => {
-  test("data-cohort-start is a Monday 00:00 UTC at least 21 days away", async ({ page }) => {
+  test("data-cohort-start is a Monday 10:00 UTC at least 21 days away", async ({ page }) => {
     await page.goto("/");
     const iso = await page.locator("#timer").getAttribute("data-cohort-start");
-    expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/);
+    expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T10:00:00\.000Z$/);
     const start = Date.parse(iso!);
     expect(new Date(start).getUTCDay()).toBe(1);
     expect(start - Date.now()).toBeGreaterThanOrEqual(21 * DAY - 5000);
@@ -71,7 +71,7 @@ test.describe("countdown (EVT-03, EVT-04)", () => {
     const first = await secs.textContent();
     await expect(secs).not.toHaveText(first!, { timeout: 3000 });
     await expect(page.locator("#timer-date")).toHaveText(/^(Mon) \d{1,2} [A-Z][a-z]{2}$/);
-    await expect(page.locator("#timer-sr")).toContainText(/^Cohort 07 starts Monday \d{1,2} \w+ \d{4} at 00:00 UTC\.$/);
+    await expect(page.locator("#timer-sr")).toContainText(/^Cohort 07 starts Monday \d{1,2} \w+ \d{4} at 10:00 UTC\.$/);
     const days = Number(await page.locator('#timer [data-unit="d"]').textContent());
     expect(days).toBeGreaterThanOrEqual(20);
     expect(days).toBeLessThanOrEqual(28);
