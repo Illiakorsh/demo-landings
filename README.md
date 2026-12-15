@@ -63,6 +63,18 @@ Mobile, median of five runs, from the latest `pnpm test:lh` report:
 | Shipwright Sprint | `/privacy` | 100 | 100 | 100 | 100 | 0.76 s | 0 | 5 ms |
 <!-- lighthouse:end -->
 
+### PageSpeed Insights (production)
+
+Measured on the live sites with [PageSpeed Insights](https://pagespeed.web.dev/) on 15 December 2026, 15:31 (Lighthouse 13.8.0), home page. Scores are Performance / Accessibility / Best practices / SEO.
+
+| Site | Mobile | Desktop |
+|---|---|---|
+| [Hollowmere Dental Studio](https://hollowmere-dental-demo.vercel.app) | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| [Tracelane](https://tracelane-demo.vercel.app) | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| [Shipwright Sprint](https://shipwright-sprint-demo.vercel.app) | 100 / 100 / 96 / 100 | 100 / 100 / 100 / 100 |
+
+The local Lighthouse runs above and three runs against the live Shipwright Sprint site all give Best practices 100, so the 96 on PSI mobile could not be reproduced outside PSI.
+
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4 with each site's own design tokens
