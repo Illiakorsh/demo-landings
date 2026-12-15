@@ -127,7 +127,7 @@ export const FAQ = [
 ] as const;
 
 export const TAPE_BLACK = ["Seats capped at 40", "Recordings kept for 12 months", "Team of 3 for $649", "Async-friendly afternoons"];
-export const TAPE_YELLOW = ["Live sessions every morning", "Mentor code review with Live tickets", "Deploy by Thursday", "Demo day on Friday"];
+export const TAPE_YELLOW = ["Live sessions every morning", "Mentor code review with the Live + code review ticket", "Deploy by Thursday", "Demo day on Friday"];
 
 export const NAV = [
   { href: "/#programme", label: "Programme" },

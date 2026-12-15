@@ -200,9 +200,11 @@ test.describe("marquee (EVT-05)", () => {
     await expect(page.locator(".tape-toggle")).toBeHidden();
     const anim = await page.locator(".tape__track").first().evaluate((el) => getComputedStyle(el).animationName);
     expect(anim).toBe("none");
-    for (const text of ["Seats capped at 40", "Mentor code review with Live tickets", "Demo day on Friday"]) {
+    for (const text of ["Seats capped at 40", "Mentor code review with the Live + code review ticket", "Demo day on Friday"]) {
       await expect(page.locator(".tapes").getByText(text).first()).toBeVisible();
     }
+    // The tape names the tier exactly as the ticket list does; the vague "Live tickets" must not come back.
+    await expect(page.locator("body")).not.toContainText("with Live tickets");
     // A3: the old claim was untrue for the Standard ticket and must not come back anywhere on the page.
     await expect(page.locator("body")).not.toContainText("Code review on every pull request");
     await expect(page.locator("#week")).not.toContainText("Every pull request gets a code review");
